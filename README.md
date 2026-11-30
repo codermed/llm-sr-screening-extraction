@@ -8,9 +8,9 @@ Code and data for:
 > systematic reviews: performance and refusal-related missingness in a land-use evidence synthesis.*
 > Environmental Evidence (under review).
 
-Archived on Zenodo: https://doi.org/10.5281/zenodo.24521568 (all versions). The revised paper uses
-version v1.0.1, which corrects two supplementary extraction metrics of v1.0.0
-(https://doi.org/10.5281/zenodo.24521569); see `CHANGELOG.md`.
+Archived on Zenodo: version v1.0.1, used in the revised paper, https://doi.org/10.5281/zenodo.24667579
+(all versions: https://doi.org/10.5281/zenodo.24521568). v1.0.1 corrects two supplementary extraction
+metrics of v1.0.0 (https://doi.org/10.5281/zenodo.24521569); see `CHANGELOG.md`.
 
 The study evaluated a hosted large language model (Qwen Max, `qwen-max-2025-01-25`) for title–abstract
 screening, full-text screening and structured data extraction in a corpus of national-scale
@@ -155,6 +155,6 @@ be audited and reused.
 If you use this code or data, please cite the article above and the archived code:
 
 > Derdouri, A., Oyama, T., Murayama, Y., & Masago, Y. (2026). *LLM-assisted screening and extraction for
-> systematic reviews: code and data* (v1.0.1). Zenodo. https://doi.org/10.5281/zenodo.24521568
+> systematic reviews: code and data* (v1.0.1). Zenodo. https://doi.org/10.5281/zenodo.24667579
 
 Citation metadata are also in `CITATION.cff` (GitHub's "Cite this repository" button).
