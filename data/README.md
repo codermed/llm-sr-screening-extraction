@@ -34,8 +34,16 @@ notebook, which printed the scikit-learn confusion matrices together with the ov
   - `Paper_Index` is the row position in the original evaluation tables, which were kept in Google
     Sheets. These tables also held the `Global` and `Income Group` columns.
   - Computed by `Libs/LR/LLMInsightsEvaluator.py`.
+  - In v1.0.1, the exact set-based metrics (precision, recall, F1, Jaccard and related counts) of the
+    eight set-based fields and the Jaccard index of the two temporal fields were recomputed with
+    `scripts/00_recompute_exact_metrics.py` (see `../CHANGELOG.md`). All other scores are those of the
+    original evaluation.
+- `paper_index.csv`: the `Paper_Index` of each analysed paper, by DOI. It was recovered by matching
+  per-paper scores recomputed from the extraction tables to the stored ones; every paper matched
+  exactly one stored row.
 - `insights_extraction_summary.csv`, `insights_cross_columns_metrics.csv`: the summary statistics
-  saved by the original evaluation. They are used as a cross-check.
+  saved by the original evaluation, used as a cross-check. The rows of the recomputed metrics were
+  updated in v1.0.1.
 
 ## bertscore_baseline/
 

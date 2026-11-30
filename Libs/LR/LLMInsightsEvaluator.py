@@ -797,18 +797,19 @@ class LLMInsightsEvaluator:
         return text.strip()
 
     def tokenize_set(self, text):
-        """Convert set-based text to normalized token set"""
-        text = self.preprocess_text(text)
-        if not text:
-            return set()
-        
-        tokens = []
-        for token in re.split(r'[,;]|\band\b', text):
-            token = token.strip()
+        """Convert a set-based cell to a set of normalized items (exact set metrics).
+
+        The cell is split into items first, with the same separators as the semantic set
+        metrics, and each item is then normalized. Up to v1.0.0, punctuation was removed
+        before splitting, which also removed the separators, so each list was compared as a
+        single item (see CHANGELOG.md).
+        """
+        tokens = set()
+        for item in self._split_set_items(text):
+            token = self.preprocess_text(item)
             if token and token not in self.stop_words:
-                lemma = self.lemmatizer.lemmatize(token)
-                tokens.append(lemma)
-        return set(tokens)
+                tokens.add(self.lemmatizer.lemmatize(token))
+        return tokens
 
     def normalize_categorical(self, text):
         """Normalize categorical values using synonym mapping"""
@@ -1253,12 +1254,15 @@ class LLMInsightsEvaluator:
             hu_val = self.df_hum.loc[idx, col]
             llm_val = self.df_llm.loc[idx, col]
             
-            # Enhanced missing value handling
-            if self._is_truly_missing(hu_val) and self._is_truly_missing(llm_val):
-                results.append(self._create_default_result(1.0))
-                continue
+            # Enhanced missing value handling: 1 if both entries are empty, 0 if one is empty.
+            # For set-based and temporal fields the same rule also applies to the Jaccard index
+            # (not set up to v1.0.0, so papers with an empty field had no Jaccard value).
             if self._is_truly_missing(hu_val) or self._is_truly_missing(llm_val):
-                results.append(self._create_default_result(0.0))
+                score = 1.0 if (self._is_truly_missing(hu_val) and self._is_truly_missing(llm_val)) else 0.0
+                default = self._create_default_result(score)
+                if col in self.column_types['set_based'] or col in self.column_types['temporal']:
+                    default['jaccard'] = score
+                results.append(default)
                 continue
             
             # Handle missing values
@@ -2970,7 +2974,7 @@ class LLMInsightsEvaluator:
                     x_pos = base_x + (k - (n_m - 1) / 2.0) * bw
                     c = metric_colors[m]
     
-                    # bars for 'match'
+                    # bars for 'match': mean with error bars of ± one standard error of the mean
                     if m == 'match' and use_bars_for_match:
                         mean_val = float(np.mean(vals))
                         std_val = float(np.std(vals))

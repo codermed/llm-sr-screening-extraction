@@ -89,6 +89,51 @@ def test_extraction_statistics():
     assert round(get('Scalability', 'cosine')['mean'], 2) == 0.51
 
 
+def test_table_s3_exact_metrics():
+    """Exact set-based metrics and temporal Jaccard after the v1.0.1 corrections."""
+    mod = load('02_extraction_tables.py')
+    res = mod.compute(mod.SUPP_METRICS)
+    assert mod.check_against_saved_summary(res) < 1e-9
+    assert (res.n == 342).all()   # includes the temporal Jaccard index (n = 323 and 316 in v1.0.0)
+    get = lambda f, m: res[(res.field == f) & (res.metric == m)].iloc[0]
+    assert round(get('LULC Classes', 'f1')['mean'], 3) == 0.680
+    assert round(get('Scenarios', 'f1')['mean'], 3) == 0.488
+    assert round(get('Predictors', 'f1')['mean'], 3) == 0.366
+    assert round(get('Baseline Years', 'jaccard')['mean'], 3) == 0.742
+    assert round(get('Target Years', 'jaccard')['mean'], 3) == 0.829
+    # item-level metrics no longer coincide (in v1.0.0 they were whole-list matches: P = R = F1 = J)
+    lulc = [get('LULC Classes', m)['mean'] for m in ('precision', 'recall', 'f1', 'jaccard')]
+    assert len(set(np.round(lulc, 6))) == 4
+
+
+def test_set_tokenizer_and_empty_field_rule():
+    """Unit test of the two v1.0.1 fixes (no NLTK data needed)."""
+    import sys
+    import pandas as pd
+    sys.path.insert(0, str(ROOT))
+    from Libs.LR.LLMInsightsEvaluator import LLMInsightsEvaluator
+    ev = LLMInsightsEvaluator.__new__(LLMInsightsEvaluator)
+    ev.stop_words = set()
+    ev.lemmatizer = type('Identity', (), {'lemmatize': staticmethod(lambda w: w)})()
+    ev.set_separators = (',', ';', '/', ' and ', ' & ', '、', '，', '|')
+    ev.tversky_alpha = ev.tversky_beta = 0.5
+    hum, llm = ev.tokenize_set('Forest; cropland'), ev.tokenize_set('forest; urban')
+    assert hum == {'forest', 'cropland'} and llm == {'forest', 'urban'}
+    s = ev.set_similarity(llm, hum)
+    assert (s['precision'], s['recall'], s['f1']) == (0.5, 0.5, 0.5)
+    assert abs(s['jaccard'] - 1 / 3) < 1e-12
+    assert ev.set_similarity(set(), set())['jaccard'] == 1.0
+    # empty year fields: Jaccard follows the same 1/0 rule as precision, recall and F1
+    ev.column_types = {'set_based': [], 'free_text': [], 'categorical': [], 'boolean': [],
+                       'temporal': ['Baseline Years']}
+    ev.temporal_tolerance = 0
+    ev.df_hum = pd.DataFrame({'Baseline Years': [None, None, '2000']})
+    ev.df_llm = pd.DataFrame({'Baseline Years': [None, '2010', '2000']})
+    out = ev.evaluate_column('Baseline Years')
+    assert [r['jaccard'] for r in out] == [1.0, 0.0, 1.0]
+    assert [r['f1'] for r in out] == [1.0, 0.0, 1.0]
+
+
 def test_table_s1():
     mod = load('03_bertscore_baseline.py')
     res, worst = mod.compute()

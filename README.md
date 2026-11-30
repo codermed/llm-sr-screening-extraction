@@ -8,8 +8,9 @@ Code and data for:
 > systematic reviews: performance and refusal-related missingness in a land-use evidence synthesis.*
 > Environmental Evidence (under review).
 
-Archived on Zenodo: version v1.0.0, used in the paper, https://doi.org/10.5281/zenodo.24521569
-(all versions: https://doi.org/10.5281/zenodo.24521568).
+Archived on Zenodo: https://doi.org/10.5281/zenodo.24521568 (all versions). The revised paper uses
+version v1.0.1, which corrects two supplementary extraction metrics of v1.0.0
+(https://doi.org/10.5281/zenodo.24521569); see `CHANGELOG.md`.
 
 The study evaluated a hosted large language model (Qwen Max, `qwen-max-2025-01-25`) for title–abstract
 screening, full-text screening and structured data extraction in a corpus of national-scale
@@ -47,6 +48,7 @@ Table numbers follow the revised manuscript.
 | Figure 2d (extraction scores) | `scripts/02_extraction_tables.py` | same | `results/figures/fig2d_extraction.*` |
 | Table S1 (matched vs mismatched BERTScore F1) | `scripts/03_bertscore_baseline.py` | `data/bertscore_baseline/pair_scores.csv` | `tableS1_bertscore_baseline.*` |
 | Table 8 (four-model comparison, mean ± SD over three runs) | `scripts/04_model_comparison_tables.py` | `data/model_comparison/` (2,028 stored API responses) | `table8_model_comparison.*`, `results/model_comparison/` |
+| Exact set-based metrics and temporal Jaccard index in Table S3, recomputed from the extraction tables (optional; needs `requirements-full.txt`) | `scripts/00_recompute_exact_metrics.py` (`--write` to update) | `data/extraction/human_extraction.csv`, `llm_extraction.csv`, `paper_index.csv` | per-paper scores and summary in `data/extraction/` |
 
 Scripts 02–04 check their results against the saved outputs of the original analysis. The tests in
 `tests/test_paper_values.py` assert the values reported in the paper, for example accuracy 86.00% and
@@ -62,7 +64,8 @@ recomputed here.
 - **Full-corpus evaluation (Tables 3–5, Figure 2).** Each record was processed once by the model, so
   run-to-run variability cannot be estimated. Screening metrics carry 95% percentile bootstrap
   confidence intervals (10,000 resamples of records, seed 20261123). Extraction metrics are reported
-  as mean ± SD across papers with t-based 95% confidence intervals.
+  as mean ± SD across papers with t-based 95% confidence intervals. In Figure 2d, the bars for
+  categorical and Boolean fields show the mean ± one standard error.
 - **Four-model comparison (Table 8).** Each paper was screened three times per model. Agreement is
   reported as mean ± SD (and range) across the three repetitions. The table note gives the SD across
   the three 52-paper subsets.
@@ -152,6 +155,6 @@ be audited and reused.
 If you use this code or data, please cite the article above and the archived code:
 
 > Derdouri, A., Oyama, T., Murayama, Y., & Masago, Y. (2026). *LLM-assisted screening and extraction for
-> systematic reviews: code and data* (v1.0.0). Zenodo. https://doi.org/10.5281/zenodo.24521569
+> systematic reviews: code and data* (v1.0.1). Zenodo. https://doi.org/10.5281/zenodo.24521568
 
 Citation metadata are also in `CITATION.cff` (GitHub's "Cite this repository" button).

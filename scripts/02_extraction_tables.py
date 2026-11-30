@@ -9,6 +9,11 @@ the saved value.
 
 The LLM extraction was run once per paper, so the uncertainty reported is the
 spread across papers (SD) and a t-based 95% confidence interval for the mean.
+In Figure 2d, the bars for categorical and Boolean fields show the mean with error bars of
+one standard error of the mean.
+
+The exact set-based metrics and the temporal Jaccard index were recomputed in v1.0.1 with
+scripts/00_recompute_exact_metrics.py (see CHANGELOG.md).
 
 Metrics (as in Figure 2d):
   categorical and Boolean fields  exact match
@@ -183,13 +188,13 @@ def main():
             'SD: spread across papers. 95% CI: t-based interval for the mean. The extraction was run once '
             'per paper, so run-to-run variability is not available. Comparisons with two empty sets score 1 '
             'and with one empty set score 0.')
-    write_table(formatted(main_res, 2), 'table5_extraction_performance',
+    write_table(formatted(main_res, 3), 'table5_extraction_performance',
                 title='Table 5. Agreement between LLM and human extraction by field', note=note)
     write_table(formatted(supp_res, 3), 'tableS3_extraction_all_metrics',
                 title='Table S3. Extraction agreement by field: all set, temporal and text metrics', note=note)
     if not args.no_figure:
         figure()
-    print(formatted(main_res, 2).to_string(index=False))
+    print(formatted(main_res, 3).to_string(index=False))
 
 
 if __name__ == '__main__':
